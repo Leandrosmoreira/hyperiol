@@ -1,0 +1,58 @@
+symbols:
+  left: "CL"
+  right: "BRENTOIL"
+  dex: "xyz"                # HIP-3 dex — symbols resolve to xyz:CL and xyz:BRENTOIL
+
+data:
+  interval: "1h"
+  lookback_days: 90
+  db_path: "data/hyperoil.db"
+
+signal:
+  spread_mode: "log"          # "log" ou "linear"
+  hedge_mode: "rolling_ols"   # "fixed_ols" ou "rolling_ols"
+  hedge_window: 120           # barras para rolling OLS (ajustado para dados curtos)
+  z_window: 120               # barras para rolling mean/std
+  min_std: 0.0001             # std minimo para evitar z infinito
+
+grid:
+  entry_z: 1.5
+  exit_z: 0.2
+  stop_z: 4.5
+  levels:
+    - z: 1.5
+      label: "L1"
+    - z: 2.0
+      label: "L2"
+    - z: 2.5
+      label: "L3"
+    - z: 3.0
+      label: "L4"
+
+regime:
+  method: "rules"             # "rules" ou "kmeans"
+  min_correlation: 0.70
+  max_vol_regime: "high"      # bloqueia "extreme"
+  max_trend_slope: 0.01       # slope do spread rolling
+  kmeans_n_clusters: 3        # so se method = "kmeans"
+
+validation:
+  min_cointegration_pct: 0.70
+  halflife_range: [6, 168]
+  max_hurst: 0.50
+  min_reversion_rate: 0.60
+  max_mae_p95_z: 3.5
+  max_mae_p99_z: 4.5
+  min_correlation: 0.70
+  min_correlation_pct: 0.70
+  min_survival_rate: 0.50
+  min_regime_good_duration_mult: 2.0
+  min_tail_ratio: 1.5
+  max_z_transition_2to5_pct: 0.05
+
+volatility:
+  window: 24
+  regime_thresholds:
+    low: 0.25
+    normal: 0.50
+    high: 0.75
