@@ -10,8 +10,8 @@ data:
 
 signal:
   spread_mode: "log"          # "log" ou "linear"
-  hedge_mode: "rolling_ols"   # "fixed_ols" ou "rolling_ols"
-  hedge_window: 120           # barras para rolling OLS (ajustado para dados curtos)
+  hedge_mode: "fixed_ols"     # "fixed_ols" — rolling beta injeta ruido no spread
+  hedge_window: 120           # barras para rolling OLS (se usado)
   z_window: 120               # barras para rolling mean/std
   min_std: 0.0001             # std minimo para evitar z infinito
 

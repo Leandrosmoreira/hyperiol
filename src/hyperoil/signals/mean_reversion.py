@@ -35,34 +35,40 @@ def _halflife_ou(spread: pd.Series) -> float:
     return -np.log(2) / phi
 
 
-def _hurst_rs(series: pd.Series, max_k: int = 20) -> float:
-    """Hurst exponent via rescaled range (R/S) analysis.
+def _hurst_rs(series: pd.Series, max_k: int = 40) -> float:
+    """Hurst exponent via rescaled range (R/S) analysis on increments.
+
+    R/S must be computed on the INCREMENTS (first differences) of the series,
+    not on the level series itself. Operating on levels produces H~1.0 for
+    everything, which is incorrect.
 
     H < 0.5: mean reverting
     H = 0.5: random walk
     H > 0.5: trending
     """
     series = series.dropna().values
-    n = len(series)
+    # R/S operates on increments
+    increments = np.diff(series)
+    n = len(increments)
     if n < 40:
         return np.nan
 
     rs_list = []
     ns_list = []
 
-    for k in range(2, min(max_k + 1, n // 4)):
+    for k in range(2, min(max_k + 1, n // 8)):
         chunk_size = n // k
-        if chunk_size < 10:
+        if chunk_size < 8:
             break
 
         rs_vals = []
         for i in range(k):
-            chunk = series[i * chunk_size : (i + 1) * chunk_size]
+            chunk = increments[i * chunk_size : (i + 1) * chunk_size]
             mean = np.mean(chunk)
             dev = np.cumsum(chunk - mean)
             r = np.max(dev) - np.min(dev)
             s = np.std(chunk, ddof=1)
-            if s > 0:
+            if s > 1e-10:
                 rs_vals.append(r / s)
 
         if rs_vals:
